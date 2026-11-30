@@ -60,6 +60,11 @@
       "source": "Semantic Scholar",
       "title": "Effects of Target‐Selective HiPIMS on Microstructure and Thermoelectric Transport in Pd‐Doped Bi\n 2\n Te\n 3\n Thin Films on Al\n 2\n O\n 3\n Substrates"
     },
+    "doi:10.1002/pssa.70612": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "Semantic Scholar",
+      "title": "Thermal Annealing Effect on Surface Plasmon Properties of Ag‐Doped Vanadium Pentoxide"
+    },
     "doi:10.1002/sia.2032": {
       "sent_at": "2026-09-28T07:45:31+00:00",
       "source": "Semantic Scholar",
@@ -220,11 +225,6 @@
       "source": "Semantic Scholar",
       "title": "Hard, infrared-transparent amorphous alumina protective coatings deposited by reactive high-power impulse magnetron sputtering"
     },
-    "doi:10.1016/j.jcrysgro.2026.128814": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "Semantic Scholar",
-      "title": "Enhanced crystalline quality of reactive sputtered AlN thin films through sapphire nitridation and nitrogen-rich plasma engineering"
-    },
     "doi:10.1016/j.matchemphys.2026.133324": {
       "sent_at": "2026-11-23T01:22:40+00:00",
       "source": "Semantic Scholar",
@@ -244,6 +244,11 @@
       "sent_at": "2026-11-25T07:50:31+00:00",
       "source": "Semantic Scholar",
       "title": "Oxygen pressure tunes thermoelectric properties of WO3−x thin films grown by pulsed laser deposition"
+    },
+    "doi:10.1016/j.mtcomm.2026.116745": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "Semantic Scholar",
+      "title": "Mechanical, tribological, and corrosion resistance performance of CrN, VN, and CrVN coatings deposited by magnetron sputtering"
     },
     "doi:10.1016/j.nimb.2004.12.129": {
       "sent_at": "2026-10-05T07:42:23+00:00",
@@ -404,6 +409,11 @@
       "sent_at": "2026-11-18T06:45:11+00:00",
       "source": "Semantic Scholar",
       "title": "Mechanical and tribological properties of TiSiN nanocomposite coatings deposited by a hybrid pipe-type cathodic arc ion plating and linear ion source system"
+    },
+    "doi:10.1016/j.vacuum.2026.115962": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "Semantic Scholar",
+      "title": "Coupled automatic frequency tuning and cyclic gas-flow control for RF power stabilization during reactive sputtering of AlN thin films"
     },
     "doi:10.1016/j.wear.2026.207039": {
       "sent_at": "2026-09-15T06:44:26+00:00",
@@ -625,6 +635,11 @@
       "source": "Semantic Scholar",
       "title": "Stress-controlled transfer of high-mobility organic semiconductor nanosheets for thin-film transistors"
     },
+    "doi:10.1063/5.0341634": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "Semantic Scholar",
+      "title": "Nitrogen-driven transport transition and TCR engineering in TaN thin-film resistors for GaN RF applications"
+    },
     "doi:10.1063/5.0345710": {
       "sent_at": "2026-11-18T06:45:11+00:00",
       "source": "Semantic Scholar",
@@ -669,11 +684,6 @@
       "sent_at": "2026-11-20T01:56:53+00:00",
       "source": "arXiv",
       "title": "Hands-on fabrication of 2D material field-effect transistors for the classroom using off-the-shelf ionic gel"
-    },
-    "doi:10.1088/1361-6463/ae9d8c": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "Semantic Scholar",
-      "title": "Self-powered transparent UV photodetector based on NiO/WO3 heterojunction with tunable oxygen content"
     },
     "doi:10.1088/1361-6463/aeaef6": {
       "sent_at": "2026-10-14T06:50:13+00:00",
@@ -1010,6 +1020,11 @@
       "source": "Semantic Scholar",
       "title": "Effects of Composition-Tuned Ni–Ti Catalytic Coatings on Wear and Corrosion Resistance of Gas-Nitrided Q420 Steel"
     },
+    "doi:10.3390/coatings16121397": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "Semantic Scholar",
+      "title": "TaN-Based Coatings of Steels for Wood-Cutting Tools: Structure–Property–Performance Relationships"
+    },
     "doi:10.3390/cryst16110681": {
       "sent_at": "2026-10-27T01:17:24+00:00",
       "source": "Semantic Scholar",
@@ -1124,96 +1139,6 @@
       "sent_at": "2026-11-11T09:10:16+00:00",
       "source": "Semantic Scholar",
       "title": "Variations of milling parameters and their effect on the volumetric sputtering yield of Silicon with the use of a plasma focused ion beam"
-    },
-    "id:2608.27490": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Anisotropic Maxwell neural operator for rapid parametric full-wave modelling of ion cyclotron resonance heating"
-    },
-    "id:2608.27519": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Exact branch-transfer criterion for common-mode Thomson heat cancellation in thermoelectric couples"
-    },
-    "id:2608.27528": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Compact Modeling of Oxide-Semiconductor, 2D Material, Carbon Nanotube, and Cryogenic Transistors with Experiment Verification"
-    },
-    "id:2608.27533": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Ab initio Modeling of MoS2/Oxide Device Interfaces with Machine Learned Electronic Structures"
-    },
-    "id:2608.27589": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Atomistic Indicators of the Ductile-to-Brittle Transition in Polycrystalline Tungsten: Temperature and Rhenium Effects on Crack-Tip Plasticity"
-    },
-    "id:2608.27643": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "LDA-1/2 for Molecular Systems: A Real-Space Finite-Element Benchmark on the GW100 Set"
-    },
-    "id:2608.27680": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Efficient perturbations for basin hopping in amorphous glasses"
-    },
-    "id:2608.27722": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Dilute-Limit Defect Displacements Enabled by Brillouin-Zone Sampling"
-    },
-    "id:2608.27812": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Compositionally Complex Ceramics"
-    },
-    "id:2608.27853": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Counter-rotating density and current structures in a partially magnetized $\\mathbf{E}\\times\\mathbf{B}$ plasma"
-    },
-    "id:2608.27858": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Extending the operating window of scanning electron microscopy through an integrated electron-optical architecture for high-temperature and near-ambient-pressure environments"
-    },
-    "id:2608.27890": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Ionization Energies, Electron Affinities, Bandgaps, Exciton Binding Energies, and Polarization Energies of Orientation-Controlled Picene, [6]-Phenacene, and [7]-Phenacene Thin Films"
-    },
-    "id:2608.28107": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Charge transfer and competing symmetry breaking drive orbital reconstruction and emergent ferromagnetism in insulating oxide superlattices"
-    },
-    "id:2608.28239": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "QUBO-Compatible Active Learning for Inverse Design of High-Entropy Alloys"
-    },
-    "id:2608.28268": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Nanolamellar Hybrid High-Entropy Alloys with Superior Micromechanical Properties"
-    },
-    "id:2608.28269": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Phenomenological Growth Regimes in Liquid-Precursor CVD of MoS$_2$ on Functional Substrates"
-    },
-    "id:2608.28521": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Modifying van der Waals Materials via Cavity Vacuum Fluctuations"
-    },
-    "id:2608.28583": {
-      "sent_at": "2026-08-31T07:56:25+00:00",
-      "source": "arXiv",
-      "title": "Layer-Controlled Intermolecular Coupling and Many-Body Effects in C$_{60}$ Films"
     },
     "id:2608.28717": {
       "sent_at": "2026-09-01T07:08:11+00:00",
@@ -3224,6 +3149,31 @@
       "sent_at": "2026-11-27T05:56:37+00:00",
       "source": "arXiv",
       "title": "Interface and film engineering for improved spin-charge interconversion in sputtered GeTe nanodevices"
+    },
+    "id:2611.33338": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "arXiv",
+      "title": "On the binding and stability of CeO2 molecules on low-index Au surfaces"
+    },
+    "id:2611.34847": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "arXiv",
+      "title": "Measuring a buried Bi$_2$Te$_3$ epitaxial film through a protective Te cap: an exact three-layer terahertz analysis"
+    },
+    "id:2611.35924": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "arXiv",
+      "title": "Discovery of $5d$ transition metal ferromagnet $\\mathrm{EuTaO}_3$ epitaxial films"
+    },
+    "id:2611.36323": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "arXiv",
+      "title": "Finite-Element Analysis of MOF-Coated SAW Devices for Methane and Nitrous Oxide Sensing"
+    },
+    "id:2611.37287": {
+      "sent_at": "2026-11-30T05:22:05+00:00",
+      "source": "arXiv",
+      "title": "Study of the optical properties and formation process of nanocrystalline graphite layers on silicon substrates"
     }
   },
   "version": 1
