@@ -250,6 +250,11 @@
       "source": "Semantic Scholar",
       "title": "Oxygen pressure tunes thermoelectric properties of WO3−x thin films grown by pulsed laser deposition"
     },
+    "doi:10.1016/j.mssp.2026.111366": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "Semantic Scholar",
+      "title": "Microwave plasma engineering for wafer-scale atomic layer deposition of high-quality Al2O3 films and IGZO TFT applications"
+    },
     "doi:10.1016/j.mtcomm.2026.116745": {
       "sent_at": "2026-11-30T05:22:05+00:00",
       "source": "Semantic Scholar",
@@ -339,6 +344,16 @@
       "sent_at": "2026-11-05T01:59:15+00:00",
       "source": "Semantic Scholar",
       "title": "Low-temperature growth of epitaxial Li3xLa(2/3−x)TiO3 thin films by RF magnetron sputtering"
+    },
+    "doi:10.1016/j.surfcoat.2026.134177": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "Semantic Scholar",
+      "title": "Investigation of reactive HiPIMS deposition of SnOx thin films for use in chemiresistive sensors"
+    },
+    "doi:10.1016/j.surfcoat.2026.134200": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "Semantic Scholar",
+      "title": "Study on electrochemical and tribological properties of ReCN coatings prepared by magnetron sputtering"
     },
     "doi:10.1016/j.tsf.2004.07.041": {
       "sent_at": "2026-09-23T06:39:59+00:00",
@@ -475,6 +490,11 @@
       "source": "Semantic Scholar",
       "title": "High-Mobility Enhancement-Mode ITO/ZnO Thin-Film Transistors with an Asymmetric Vertical Channel Architecture"
     },
+    "doi:10.1021/acsaelm.6c01987": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "arXiv",
+      "title": "Rutile GeO2 Thin Films Grown by Pulsed-Laser Deposition on Differently Oriented Sapphire Substrates for Solar-Blind UV-C Photodetection"
+    },
     "doi:10.1021/acsaem.6c03121": {
       "sent_at": "2026-11-20T01:56:53+00:00",
       "source": "Semantic Scholar",
@@ -489,6 +509,11 @@
       "sent_at": "2026-10-24T02:08:41+00:00",
       "source": "Semantic Scholar",
       "title": "Invisible Patterned Silver-Based Transparent Electrodes via Control of Light Scattering and Absorption."
+    },
+    "doi:10.1021/acsami.6c15265": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "Semantic Scholar",
+      "title": "Room-Temperature Single-Chemistry SnSe/SnSe2 Thin-Film p-n Junction Thermoelectric Generator."
     },
     "doi:10.1021/acsami.6c15569": {
       "sent_at": "2026-11-18T06:45:11+00:00",
@@ -744,6 +769,11 @@
       "sent_at": "2026-12-01T13:08:40+00:00",
       "source": "Semantic Scholar",
       "title": "Development of an argon-copper collisional-radiative model for direct current sputtering plasmas"
+    },
+    "doi:10.1088/1361-6595/aec733": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "Semantic Scholar",
+      "title": "High power impulse magnetron sputtering of a molybdenum target with helium as a working gas"
     },
     "doi:10.1088/1361-6641/aec320": {
       "sent_at": "2026-11-24T02:10:45+00:00",
@@ -1164,106 +1194,6 @@
       "sent_at": "2026-11-11T09:10:16+00:00",
       "source": "Semantic Scholar",
       "title": "Variations of milling parameters and their effect on the volumetric sputtering yield of Silicon with the use of a plasma focused ion beam"
-    },
-    "id:2609.01793": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Revisiting the MRX Electron Current Sheet Width with Semi-Collisional Kinetic Simulations at Hydrogen Mass Ratio"
-    },
-    "id:2609.01879": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Morphology and Dynamics of Self-interstitial Clusters in Irradiated Nickel"
-    },
-    "id:2609.01923": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Machine Learning Local Potentials for Accelerated Electron-Phonon Interactions Calculations within the Projector Augmented-Wave Framework"
-    },
-    "id:2609.02008": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Symmetry-enforced third-order nonlinear thermal Hall effects in altermagnets"
-    },
-    "id:2609.02114": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "EuIn2Sb2: epitaxially stabilized axion insulator candidate with strong spin-orbit coupling"
-    },
-    "id:2609.02182": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "A Hybrid Simulation Code for Hall Thrusters and its Sensitivity to Numerical Parameters"
-    },
-    "id:2609.02206": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Decoding Oxygen K-edge Fingerprints of NCM-811 Degradation via Ab Initio Many-Body Theory and High-Throughput Screening of Crystal Proxies"
-    },
-    "id:2609.02321": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Ferroelastic domain switching by ultrafast photoinduced strain"
-    },
-    "id:2609.02326": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Chirped-Pulse Forward Raman Amplification in Nonuniform Plasmas"
-    },
-    "id:2609.02368": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Magneto-Structural Coupling Enables Cryogenic Cation Redistribution in a Spinel Oxide"
-    },
-    "id:2609.02397": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Molecular-dynamics-based modal analysis of heat transport in quasi-one-dimensional systems from a symmetry-adapted perspective"
-    },
-    "id:2609.02435": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Chemical pressure and vacancies in crystals under nonhydrostatic stress"
-    },
-    "id:2609.02484": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Spin wave freezing in Re/Co/Pt multilayers"
-    },
-    "id:2609.02492": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "'pySNOW': a Python Suite for the NanO-World"
-    },
-    "id:2609.02530": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "All-dry processing of 3C-SiC nanomechanical string resonators for extreme aspect ratios and high intrinsic quality factor"
-    },
-    "id:2609.02629": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Colossal reversible conductivity switching by room-temperature oxygen-vacancy ordering in Aurivillius oxide films"
-    },
-    "id:2609.02709": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "From Goldene to Noblene: exhaustive enumeration of the ordered Au-Ag-Cu monolayer alloys"
-    },
-    "id:2609.02744": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Understanding Graphene-Perovskite Interactions: From Flake Chemistry to Crystallisation and Solar Cell Performance"
-    },
-    "id:2609.02800": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "First Principle Analysis of the Magnetism and Electronic Structure of Fe2XSi (X=Ti, V)"
-    },
-    "id:2609.02883": {
-      "sent_at": "2026-09-03T06:53:10+00:00",
-      "source": "arXiv",
-      "title": "Repairing PBE-Spurious Metallicity for HSE06-Level Screening of 2D Photocatalysts for Green Hydrogen Production"
     },
     "id:2609.02948": {
       "sent_at": "2026-09-04T06:57:03+00:00",
@@ -3009,6 +2939,26 @@
       "sent_at": "2026-12-01T13:08:40+00:00",
       "source": "arXiv",
       "title": "Effect of microstructural inhomogeneity on load-dependent mechanical response and thermally induced shape memory recovery in plasma-sprayed NiTi coatings"
+    },
+    "id:2611.39754": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "arXiv",
+      "title": "Reconciling $γ$-band Fermi-surface topologies in bilayer nickelate thin films: evidence for a three-dimensional Lifshitz transition"
+    },
+    "id:2612.00557": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "arXiv",
+      "title": "Nanodiamond Thin Film Growth Inside an Inverse Mold"
+    },
+    "id:2612.01726": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "arXiv",
+      "title": "From coherent to partially relaxed BaTiO3 on La0.7Sr0.3MnO3 electrodes: a thickness guide to tetragonality"
+    },
+    "id:2612.02342": {
+      "sent_at": "2026-12-02T19:30:42+00:00",
+      "source": "arXiv",
+      "title": "Low-Density InAs/InP Quantum Dots for Short-Wave Infrared (SWIR) Single-Photon Sources: Density and Wavelength Control by MOVPE Growth Parameters"
     }
   },
   "version": 1
