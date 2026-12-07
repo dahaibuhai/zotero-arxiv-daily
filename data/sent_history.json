@@ -610,11 +610,6 @@
       "source": "Semantic Scholar",
       "title": "3D nanoscale design of oxide morphology, anisotropy and chemical heterogeneity by glancing angle physical vapor deposition."
     },
-    "doi:10.1039/d6nr02365g": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "Semantic Scholar",
-      "title": "Scale-bridging characterization of iron oxide thin films obtained by reactive magnetron sputtering."
-    },
     "doi:10.1039/d6ra06073k": {
       "sent_at": "2026-11-27T05:56:37+00:00",
       "source": "Semantic Scholar",
@@ -1065,6 +1060,11 @@
       "source": "Semantic Scholar",
       "title": "Ultra-Wide Band Gap Material Gallium Oxide, Technology, Properties, Characterization"
     },
+    "doi:10.31875/2410-4701.2026.13.14": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "Semantic Scholar",
+      "title": "Effect of Magnetron Sputtering Parameters on the Electrochemical Energy Storage Performance of Tungsten Nitride Thin Films"
+    },
     "doi:10.3311/ppme.45036": {
       "sent_at": "2026-10-15T08:57:28+00:00",
       "source": "Semantic Scholar",
@@ -1074,6 +1074,11 @@
       "sent_at": "2026-11-06T02:09:58+00:00",
       "source": "Semantic Scholar",
       "title": "Tailoring surface and structural properties of WO3 thin films via mixed-gas plasma deposition for optimized H2 gas sensing performance"
+    },
+    "doi:10.3390/app162311940": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "Semantic Scholar",
+      "title": "Pulsed Laser Deposition of Multilayer Heterostructured Films and Control of Their Passive Heat Dissipation"
     },
     "doi:10.3390/chemosensors14120269": {
       "sent_at": "2026-12-03T23:11:16+00:00",
@@ -1150,6 +1155,11 @@
       "source": "Semantic Scholar",
       "title": "Heavy-Ion Irradiation of Porous Silicon with Functional Nanocoatings"
     },
+    "doi:10.3390/nanomanufacturing6040033": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "Semantic Scholar",
+      "title": "SnO2 Nanowires from Growth Control to Functional Device Integration"
+    },
     "doi:10.3390/plasma9040040": {
       "sent_at": "2026-10-22T06:30:56+00:00",
       "source": "Semantic Scholar",
@@ -1164,6 +1174,11 @@
       "sent_at": "2026-11-06T02:09:58+00:00",
       "source": "Semantic Scholar",
       "title": "Neutron Conversion Layers for Semiconductor Neutron Detectors: A Review of Materials, Thin-Film Deposition Technologies, and Performance Optimization"
+    },
+    "doi:10.3390/technologies14120819": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "Semantic Scholar",
+      "title": "Plasma Technologies for the Fabrication of Solid-State Lithium-Ion Electrolytes: A Review"
     },
     "doi:10.35596/1729-7648-2026-24-5-15-23": {
       "sent_at": "2026-11-17T09:03:44+00:00",
@@ -1219,101 +1234,6 @@
       "sent_at": "2026-11-11T09:10:16+00:00",
       "source": "Semantic Scholar",
       "title": "Variations of milling parameters and their effect on the volumetric sputtering yield of Silicon with the use of a plasma focused ion beam"
-    },
-    "id:2609.04291": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Reproducible capillary fluctuation analysis of solid-liquid interfaces for stiffness and anisotropy calculations"
-    },
-    "id:2609.04397": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Accelerating Atom Simulations with Variable-Block Sparse Matrix Library"
-    },
-    "id:2609.04514": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Triboelectrification of a dense metal-organic framework for resilient mechanical energy harvesters"
-    },
-    "id:2609.04517": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Calculation of DFT Spin-Orbit Spillage with Quantum ESPRESSO"
-    },
-    "id:2609.04546": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Assessing the effect of error field penetration during plasma current ramp-up in the DIII-D tokamak"
-    },
-    "id:2609.04600": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Demonstration of room-temperature, magnetic-field-free, and ultralow-power spin-orbit torque logic device based on composition-uniform van der Waals magnet Fe3GaTe2"
-    },
-    "id:2609.04605": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Light alkali metal functionalized two-dimensional C5N monolayers for enhanced hydrogen storage"
-    },
-    "id:2609.04655": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "4 MV/cm (010) $β$-Ga$_2$O$_3$ Heterojunction Diodes Realized by Low-Damage e-Beam NiO$_x$ Interlayers"
-    },
-    "id:2609.04845": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Multi-task deep-learning optimization of trade-off properties for superior-performance Fe-based soft magnetic alloys"
-    },
-    "id:2609.04955": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Nuclear quantum effects in the thermal conductivity of solid hydrogen"
-    },
-    "id:2609.04987": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Impact of ion-beam stopping power on proton-boron fusion yield in the pitcher-catcher scheme driven by ultra-intense laser"
-    },
-    "id:2609.05000": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Local coordination, structural softening, and polarization-switching energetics in Sc-alloyed GaN"
-    },
-    "id:2609.05056": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Influence of dislocation density on the tribological response in oxides: case study on SrTiO3"
-    },
-    "id:2609.05064": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Generalized Helicity-Dependent Magnetization Switching via Substrate Phonons"
-    },
-    "id:2609.05147": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Interfacial Accommodation as a Candidate Ductility Pathway in Intermetallic-Rich Alloys"
-    },
-    "id:2609.05163": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Neural-field design of broadband Rayleigh-wave carpet cloaks under microstructure realisability constraints"
-    },
-    "id:2609.05273": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Thermoelectric properties of metal-semiconductor percolation composites"
-    },
-    "id:2609.05365": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Remote epitaxy beyond polarity"
-    },
-    "id:2609.05383": {
-      "sent_at": "2026-09-07T06:59:27+00:00",
-      "source": "arXiv",
-      "title": "Customized spin spirals in ferromagnetic thin films"
     },
     "id:2609.05687": {
       "sent_at": "2026-09-09T07:02:45+00:00",
@@ -2909,6 +2829,26 @@
       "sent_at": "2026-12-03T23:11:16+00:00",
       "source": "arXiv",
       "title": "Single-Crystal Epitaxial α-Ta(111) and α-Ta(110) Films on c- and a-Plane Sapphire by Sputter Epitaxy"
+    },
+    "id:2612.05270": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "Semantic Scholar",
+      "title": "Fabrication of NbTiN Thin Films by DC Magnetron Sputtering: Influence of Deposition Pressure on Microstructure, Defects, and Superconductivity"
+    },
+    "id:2612.05839": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "arXiv",
+      "title": "The role of carbon layer nitriding in interface modification within Cr/C multilayer systems"
+    },
+    "id:2612.06642": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "arXiv",
+      "title": "Self-Consistent Three-Dimensional RF--Plasma Reconstruction of Helicon Discharges in Proto-MPEX"
+    },
+    "id:2612.06659": {
+      "sent_at": "2026-12-07T05:27:32+00:00",
+      "source": "arXiv",
+      "title": "Learning to Measure: Virtual Metrology with Coverage Guarantees under Decision-Dependent Feedback in Plasma Etching"
     }
   },
   "version": 1
