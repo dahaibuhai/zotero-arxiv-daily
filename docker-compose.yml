@@ -5,48 +5,64 @@ services:
       dockerfile: Dockerfile
     image: local/zotero-arxiv-daily:latest
     container_name: zotero-arxiv-daily
-    network_mode: bridge
     restart: unless-stopped
     environment:
-      # 必填参数（示例值）
+      # Required credentials
       - ZOTERO_ID=1234567
-      - ZOTERO_KEY=AbCdEfGhIjKlMnOpQrStUvWx
+      - ZOTERO_KEY=your_zotero_api_key
       - SMTP_SERVER=smtp.example.com
       - SMTP_PORT=465
       - SENDER=your_email@example.com
-      - SENDER_PASSWORD=your_email_password
+      - SENDER_PASSWORD=your_email_app_password
       - RECEIVER=receiver_email@example.com
 
-      # 可选参数（带默认值）
-      - ZOTERO_IGNORE=already_read_papers
-      - ARXIV_QUERY=cs.AI+cs.CV+cs.LG+cs.CL
-      - SEND_EMPTY=False
-      - MAX_PAPER_NUM=5
-      - USE_LLM_API=1
-      - OPENAI_API_KEY=sk-your-openai-key-here
-      - OPENAI_API_BASE=https://api.openai.com/v1
-      - MODEL_NAME=Qwen/Qwen1.5-7B-Instruct
+      # Discovery sources
+      - ENABLE_ARXIV=true
+      - ARXIV_QUERY=cs.AI+cs.LG
+      - ENABLE_ARXIV_BACKFILL=true
+      - ARXIV_BACKFILL_MAX_DAYS=14
+      - ARXIV_BACKFILL_RESULTS_PER_CATEGORY=200
+      - ENABLE_SEMANTIC_SCHOLAR=true
+      - SEMANTIC_SCHOLAR_QUERIES="graph neural network" "molecular property"
+      - SEMANTIC_SCHOLAR_DAYS=14
+      - SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY=20
+      - ENABLE_CLASSIC_FALLBACK=true
+
+      # Ranking, quotas & filters
+      - MAX_PAPER_NUM=10
+      - ARXIV_QUOTA=5
+      - SEMANTIC_SCHOLAR_QUOTA=5
+      - SIMILARITY_TOP_K=10
+      - KEYWORD_FILTER_MODE=boost
+      - KEYWORD_BOOST_WEIGHT=1.0
+      - KEYWORDS_BOOST=
+      - KEYWORDS_REQUIRE=
+      - KEYWORDS_EXCLUDE=
+      - ZOTERO_IGNORE=
+
+      # Delivery & LLM settings
       - LANGUAGE=English
-      
-      # 新增配置
-      - HF_ENDPOINT=https://hf-mirror.com
-      # - TZ=Asia/Shanghai  # 时区设置
-      # - http_proxy=http://proxy.example.com:8080  # HTTP代理（可选）
-      # - https_proxy=http://proxy.example.com:8080 # HTTPS代理（可选）
-      # - no_proxy=localhost,127.0.0.1,.internal  # 代理排除项
+      - TIMEZONE=Asia/Shanghai
+      - SEND_EMPTY=false
+      - USE_LLM_API=false
+      # - OPENAI_API_KEY=sk-your-key
+      # - OPENAI_API_BASE=https://api.openai.com/v1
+      # - MODEL_NAME=gpt-4o-mini
+      # - HF_ENDPOINT=https://hf-mirror.com
 
     volumes:
-      - ./logs:/var/log/cron  # 日志持久化
-      # - ./models:/app/models  # LLM模型缓存，如果你使用本地推理的话
-      - /etc/localtime:/etc/localtime:ro  # 同步主机时区
+      - ./data:/app/data
+      - ./logs:/var/log/cron
+      - ./hf-cache:/root/.cache/huggingface
+      - /etc/localtime:/etc/localtime:ro
 
     command: >
       bash -c "
-      rm -f /var/run/crond.pid /var/run/cron.pid && 
-      printenv | grep -v 'no_proxy' >> /etc/environment && 
-      echo '0 8 * * * root cd /app && /usr/local/bin/uv run main.py >> /var/log/cron/corn.log 2>&1' > /etc/cron.d/zotero-job && 
-      chmod 0644 /etc/cron.d/zotero-job && 
-      touch /var/log/cron/corn.log && 
-      cron -f &&
+      rm -f /var/run/crond.pid /var/run/cron.pid &&
+      printenv | grep -v 'no_proxy' > /etc/environment &&
+      echo '23 9 * * 1-5 root cd /app && /usr/local/bin/uv run main.py >> /var/log/cron/cron.log 2>&1' > /etc/cron.d/zotero-job &&
+      chmod 0644 /etc/cron.d/zotero-job &&
+      touch /var/log/cron/cron.log &&
+      cron &&
       tail -f /var/log/cron/cron.log
       "

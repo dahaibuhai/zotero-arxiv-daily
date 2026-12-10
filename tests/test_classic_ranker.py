@@ -8,8 +8,9 @@ class Candidate:
         self.citation_count = citations
         self.influential_citation_count = influential
         self.score = relevance * 10
+        self.semantic_score = relevance * 100
         self.keyword_score = keyword_score
-        self.keyword_hits = ["magnetron sputtering"] if keyword_score > 0 else []
+        self.keyword_hits = ["graph neural network"] if keyword_score > 0 else []
         self.title = title
         self.summary = summary
 
@@ -54,22 +55,10 @@ class ClassicRankerTests(unittest.TestCase):
         self.assertAlmostEqual(high.relevance_percent, 80.0)
 
     def test_high_impact_without_keyword_requires_higher_relevance(self):
-        broad_high_impact = Candidate(
-            citations=2000,
-            influential=50,
-            relevance=0.70,
-        )
-        topic_match = Candidate(
-            citations=1000,
-            influential=20,
-            relevance=0.71,
-            keyword_score=2.0,
-        )
+        broad_high_impact = Candidate(citations=2000, influential=50, relevance=0.70)
+        topic_match = Candidate(citations=1000, influential=20, relevance=0.71, keyword_score=2.0)
 
-        ranked = rank_classic_papers(
-            [broad_high_impact, topic_match],
-            impact_top_fraction=1.0,
-        )
+        ranked = rank_classic_papers([broad_high_impact, topic_match], impact_top_fraction=1.0)
 
         self.assertEqual(ranked, [topic_match])
 
@@ -78,7 +67,8 @@ class ClassicRankerTests(unittest.TestCase):
             Candidate(citations=1000 - index * 50, influential=50 - index, relevance=0.80)
             for index in range(8)
         ]
-        candidates[0].score = 6.0  # The most cited paper is off topic.
+        candidates[0].score = 6.0
+        candidates[0].semantic_score = 60.0
 
         ranked = rank_classic_papers(candidates, minimum_candidates=4)
 
@@ -86,20 +76,23 @@ class ClassicRankerTests(unittest.TestCase):
         self.assertEqual([paper.citation_count for paper in ranked], [950, 900, 850, 800])
         self.assertTrue(all(paper.relevance_percent >= 78 for paper in ranked))
 
-    def test_topic_query_excludes_broad_thin_film_paper(self):
-        focused = Candidate(400, 30, 0.72, 2.0, title="Magnetron sputtering of Mo films")
-        broad = Candidate(1000, 100, 0.72, 2.0, title="Materials science of thin films")
+    def test_topic_query_excludes_broad_unrelated_paper(self):
+        focused = Candidate(400, 30, 0.72, 2.0, title="Graph neural networks for battery electrolytes")
+        broad = Candidate(1000, 100, 0.72, 2.0, title="General review of energy storage materials")
         summary_only = Candidate(
-            800, 60, 0.73, 2.0,
-            title="Oblique angle deposition of thin films",
-            summary="Includes magnetron sputtering and other deposition techniques.",
+            800,
+            60,
+            0.73,
+            2.0,
+            title="High-throughput screening of solids",
+            summary="Compares graph neural network models with density functional theory.",
         )
 
         ranked = rank_classic_papers(
             [focused, broad, summary_only],
             impact_top_fraction=1.0,
             minimum_candidates=3,
-            queries_raw='"magnetron sputtering"\n"reactive sputtering"',
+            queries_raw='"graph neural network"\n"solid state electrolyte"',
         )
 
         self.assertEqual(ranked, [focused])

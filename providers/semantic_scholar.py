@@ -136,6 +136,7 @@ def paper_from_item(item: dict, *, is_classic_fallback: bool = False) -> Externa
     external_ids = item.get("externalIds") or {}
     journal = item.get("journal") or {}
     open_pdf = item.get("openAccessPdf") or {}
+    has_open_pdf = bool(open_pdf.get("url"))
     pdf_url = open_pdf.get("url") or item.get("url") or ""
     paper_id = (
         external_ids.get("ArXiv")
@@ -154,6 +155,7 @@ def paper_from_item(item: dict, *, is_classic_fallback: bool = False) -> Externa
         venue=item.get("venue") or journal.get("name") or "",
         publication_date=item.get("publicationDate") or "",
         doi=external_ids.get("DOI") or "",
+        link_label="PDF" if has_open_pdf else "Paper",
         citation_count=item.get("citationCount") or 0,
         influential_citation_count=item.get("influentialCitationCount") or 0,
         is_classic_fallback=is_classic_fallback,
@@ -194,7 +196,7 @@ def fetch_semantic_scholar_papers(
         except requests.RequestException as exc:
             # Semantic Scholar is an optional discovery source.  A persistent
             # rate limit or transient network error for one query must not
-            # prevent arXiv/Crossref results from being sent.
+            # prevent arXiv results from being sent.
             logger.warning(
                 "Skipping Semantic Scholar query after retries: {!r} ({})",
                 query,

@@ -1,112 +1,149 @@
 <p align="center">
-  <a href="" rel="noopener">
- <img width=200px height=200px src="assets/logo.svg" alt="logo"></a>
+  <img width="160" height="160" src="assets/logo.svg" alt="Zotero Daily Digest Logo">
 </p>
 
-<h3 align="center">Zotero-arXiv-Daily</h3>
+<h1 align="center">Zotero-arXiv-Daily (Multi-Source Edition)</h1>
 
-<div align="center">
+<p align="center">
+  Zero-cost, domain-agnostic daily academic literature digest powered by <strong>Zotero</strong>, <strong>arXiv</strong>, <strong>Semantic Scholar</strong>, and <strong>GitHub Actions</strong>.
+</p>
 
-  [![Status](https://img.shields.io/badge/status-active-success.svg)]()
-  ![Stars](https://img.shields.io/github/stars/TideDra/zotero-arxiv-daily?style=flat)
-  [![GitHub Issues](https://img.shields.io/github/issues/TideDra/zotero-arxiv-daily)](https://github.com/TideDra/zotero-arxiv-daily/issues)
-  [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/TideDra/zotero-arxiv-daily)](https://github.com/TideDra/zotero-arxiv-daily/pulls)
-  [![License](https://img.shields.io/github/license/TideDra/zotero-arxiv-daily)](/LICENSE)
-  [<img src="https://api.gitsponsors.com/api/badge/img?id=893025857" height="20">](https://api.gitsponsors.com/api/badge/link?p=PKMtRut1dWWuC1oFdJweyDSvJg454/GkdIx4IinvBblaX2AY4rQ7FYKAK1ZjApoiNhYEeduIEhfeZVIwoIVlvcwdJXVFD2nV2EE5j6lYXaT/RHrcsQbFl3aKe1F3hliP26OMayXOoZVDidl05wj+yg==)
-
-</div>
+<p align="center">
+  <a href="https://github.com/dahaibuhai/zotero-arxiv-daily/actions/workflows/ci.yml"><img src="https://github.com/dahaibuhai/zotero-arxiv-daily/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/dahaibuhai/zotero-arxiv-daily" alt="License"></a>
+  <a href="README_zh.md"><img src="https://img.shields.io/badge/Docs-%E4%B8%AD%E6%96%87%E8%AF%B4%E6%98%8E-blue" alt="中文说明"></a>
+</p>
 
 ---
 
-<p align="center"> Recommend new arxiv papers of your interest daily according to your Zotero library.
-    <br> 
-</p>
+**English** | [中文说明 (README_zh.md)](README_zh.md) | [中文详细操作手册](docs/多源文献推送操作手册.md) | [AI 配置提示词](docs/AI配置提示词.md)
+
+## Why This Fork?
+
+Built on top of [TideDra/zotero-arxiv-daily](https://github.com/TideDra/zotero-arxiv-daily) (`v0.3.5`), this multi-source edition works for **any research discipline** — not just CS/AI fields with high daily arXiv volume:
+
+- **Multi-source discovery**: Combines **arXiv** (daily RSS + automatic 7/14-day category backfill when daily volume is low) with **Semantic Scholar** (recent journal/conference papers + optional high-impact classic paper fallback when new papers do not fill the quota).
+- **Zero domain hardcoding**: Configure everything via GitHub Repository **Variables** (categories, search queries, boost/require/exclude keywords, quotas, timezone). Need help drafting queries? Paste [docs/AI配置提示词.md](docs/AI配置提示词.md) into any AI assistant.
+- **Top-K Zotero semantic ranking**: Uses recency-weighted **Top-K nearest-neighbor similarity** (`SIMILARITY_TOP_K`, default `10`) against your Zotero abstracts so multi-topic libraries do not dilute papers matching one specific research thread, blended with a bounded keyword bonus so keywords cannot drown out semantic relevance.
+- **Deduplication & delivery ledger**: Deduplicates across sources by DOI, versionless arXiv ID, and normalized title; retains 90-day delivery history (`data/sent_history.json`), permanent classic history (`data/classic_sent_history.json`), and same-day local timezone deduplication (`data/daily_delivery.json`).
+- **Auditable & zero-side-effect testing**: Every run uploads `logs/eligibility_report.json` showing the exact candidate funnel (`fetched → deduplicated → history → keywords → eligible`). Supports `dry_run=true` on the production workflow and an isolated `Test workflow` that never writes back to your repository.
+- **Free local LLM or OpenAI-compatible API**: Runs `Qwen2.5-3B-Instruct-GGUF` locally on GitHub Actions CPU (with `actions/cache` for HuggingFace models & `uv`), or switches to any OpenAI-compatible API when `USE_LLM_API=true`.
+
+## Pipeline Overview
+
+```mermaid
+flowchart LR
+    A[arXiv RSS + 7/14d Backfill] --> C[Cross-Source Dedupe]
+    B[Semantic Scholar Recent] --> C
+    C --> D[90-Day Sent History Gate]
+    D --> E[Keyword Exclude / Require / Boost]
+    Z[Zotero Library] --> R[Top-K Time-Weighted Semantic Ranker]
+    E --> R
+    B2[Semantic Scholar Classics<br/>when S2 quota short] --> D2[Recent + Permanent Classic Gate]
+    D2 --> R2[55% Impact + 35% Relevance + 10% Keywords]
+    R --> Q[Independent Source Quotas<br/>Default 5 arXiv + 5 S2]
+    R2 --> Q
+    Q --> M[LLM TL;DR + Overview HTML Email]
+    M --> P[Persist History via rebase + retry]
+```
+
+## Quick Start (5 Minutes, Zero Cost)
+
+### 1. Fork this repository
+
+Click **Fork** to copy this repository to your own GitHub account.
 
 > [!IMPORTANT]
-> Please keep an eye on this repo, and merge your forked repo in time when there is any update of this upstream, in order to enjoy new features and fix found bugs.
+> Do **not** set `REPOSITORY` or `REF` unless you intentionally want Actions to check out a different repository or branch. Keep them unset so your fork runs its own code and persists its own history.
 
-## 🧐 About <a name = "about"></a>
+### 2. Configure GitHub Secrets
 
-> Track new scientific researches of your interest by just forking (and staring) this repo!😊
+Go to **Settings → Secrets and variables → Actions → Secrets** and add:
 
-*Zotero-arXiv-Daily* finds papers from arXiv and Semantic Scholar that may attract you based on the context of your Zotero library, and then sends the result to your mailbox📮. It can be deployed as Github Action Workflow with **zero cost**, **no installation**, and a small set of GitHub Secrets and Variables for daily **automatic** delivery.
+| Secret | Required | Description |
+| --- | --- | --- |
+| `ZOTERO_ID` | Yes | Your Zotero numeric user ID ([find it here](https://www.zotero.org/settings/keys)) |
+| `ZOTERO_KEY` | Yes | Zotero API key with library read access |
+| `SMTP_SERVER` | Yes | SMTP host (e.g., `smtp.gmail.com`, `smtp.qq.com`) |
+| `SMTP_PORT` | Yes | SMTP port (typically `587` for STARTTLS or `465` for SSL) |
+| `SENDER` | Yes | Sender email address |
+| `SENDER_PASSWORD` | Yes | Email app password / authorization code |
+| `RECEIVER` | Yes | Recipient email address |
+| `SEMANTIC_SCHOLAR_API_KEY` | Optional | Increases Semantic Scholar rate limits; anonymous access works if omitted |
+| `USE_LLM_API` | Optional | Set to `true` to use an OpenAI-compatible API instead of the local Qwen2.5-3B model |
+| `OPENAI_API_KEY` | Optional | Required only when `USE_LLM_API=true` |
+| `OPENAI_API_BASE` | Optional | Custom OpenAI-compatible endpoint (default `https://api.openai.com/v1`) |
+| `MODEL_NAME` | Optional | Model name for API mode (default `gpt-4o-mini`) |
 
-## ✨ Features
-- Totally free! All the calculation can be done in the Github Action runner locally within its quota (for public repo).
-- AI-generated TL;DR for you to quickly pick up target papers.
-- Affiliations of the paper are resolved and presented.
-- Links of PDF and code implementation (if any) presented in the e-mail.
-- List of papers sorted by relevance with your recent research interest.
-- Fast deployment via fork this repo and set environment variables in the Github Action Page.
-- Support LLM API for generating TL;DR of papers.
-- Ignore unwanted Zotero papers using gitignore-style pattern.
-- This fork additionally supports keyword-weighted filtering, Semantic Scholar discovery, optional Crossref journal discovery, and sent-paper history deduplication.
+### 3. Configure Your Research Profile (Variables)
+
+Go to **Settings → Secrets and variables → Actions → Variables**. At minimum, configure `ARXIV_QUERY` and/or `SEMANTIC_SCHOLAR_QUERIES`:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ENABLE_ARXIV` | `true` | Set to `false` if your field has no relevant arXiv category |
+| `ARXIV_QUERY` | *(empty)* | arXiv categories joined by `+`, e.g., `cs.AI+cs.LG` or `cond-mat.mtrl-sci` |
+| `ENABLE_ARXIV_BACKFILL` | `true` | Backfill recent 7-day, then 7–14-day papers if today's RSS is below `ARXIV_QUOTA` |
+| `ARXIV_BACKFILL_MAX_DAYS` | `14` | Allowed values: `7` or `14` |
+| `ARXIV_BACKFILL_RESULTS_PER_CATEGORY` | `200` | Max scanned candidates per category per backfill window |
+| `ENABLE_SEMANTIC_SCHOLAR` | `true` | Enable Semantic Scholar multi-query retrieval |
+| `SEMANTIC_SCHOLAR_QUERIES` | *(empty)* | Multi-line search queries (one per line), e.g., `"graph neural network" "catalyst"` |
+| `SEMANTIC_SCHOLAR_DAYS` | `14` | Lookback window in days for new Semantic Scholar papers |
+| `SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY` | `20` | Max recent results fetched per query |
+| `ENABLE_CLASSIC_FALLBACK` | `true` | Fill unfilled Semantic Scholar slots with high-impact historical papers |
+| `CLASSIC_FALLBACK_MIN_CITATIONS` | `5` | Minimum citation count for classic candidates |
+| `CLASSIC_FALLBACK_RELEVANCE_THRESHOLD` | `0.65` | Minimum Zotero semantic relevance (0–1) for classic papers |
+| `CLASSIC_FALLBACK_NO_KEYWORD_RELEVANCE_THRESHOLD` | `0.78` | Stricter relevance gate when a classic paper has no keyword hit or abstract-only query match |
+| `CLASSIC_FALLBACK_IMPACT_TOP_FRACTION` | `0.25` | Prefer the top citation-impact quartile among classic candidates |
+| `MAX_PAPER_NUM` | `10` | Maximum papers per digest (must be ≥ `ARXIV_QUOTA + SEMANTIC_SCHOLAR_QUOTA`) |
+| `ARXIV_QUOTA` | `5` | Maximum arXiv papers per digest |
+| `SEMANTIC_SCHOLAR_QUOTA` | `5` | Maximum Semantic Scholar papers (new + classic fallback) per digest |
+| `SIMILARITY_TOP_K` | `10` | Top-K nearest Zotero papers used for semantic scoring (`0` = full-library average) |
+| `KEYWORD_FILTER_MODE` | `boost` | `boost` (soft lift) or `hard` (requires `KEYWORDS_REQUIRE` match) |
+| `KEYWORDS_BOOST` | *(empty)* | Multi-line `phrase:weight` rules (e.g., `diffusion model:5`) |
+| `KEYWORDS_REQUIRE` | *(empty)* | Multi-line required phrases (active only when `KEYWORD_FILTER_MODE=hard`) |
+| `KEYWORDS_EXCLUDE` | *(empty)* | Multi-line excluded phrases (removed regardless of mode) |
+| `KEYWORD_BOOST_WEIGHT` | `1.0` | Multiplier for the bounded keyword bonus (capped at +20 pts on a 0–100 scale) |
+| `ZOTERO_IGNORE` | *(empty)* | Gitignore-style Zotero collection paths to exclude from the relevance corpus |
+| `LANGUAGE` | `English` | TL;DR output language (e.g., `English`, `Chinese`) |
+| `TIMEZONE` | `Asia/Shanghai` | IANA timezone for email dates and same-day delivery deduplication |
+| `SEND_EMPTY` | `false` | Whether to send an email when 0 papers pass filtering |
+| `SENT_HISTORY_DAYS` | `90` | Retention window in days for ordinary sent-paper deduplication |
+
+### 4. Test & Enable Schedule
+
+1. Open the **Actions** tab in your fork and enable workflows.
+2. Run **Send emails daily → Run workflow** with `dry_run = true` to inspect candidate selection and download `literature-diagnostics` without sending an email or writing history.
+3. Run **Test workflow → Run workflow** to send a test email using isolated `.tmp/` history (never modifies `data/`).
+4. Once satisfied, **Send emails daily** runs automatically on weekdays around `01:23 UTC` (`09:23 Asia/Shanghai`), staggered off the top of the hour to reduce GitHub Actions queue delays.
 
 > [!NOTE]
-> This repository contains a general multi-source workflow for configuring literature delivery in any research field. Read the Chinese [multi-source literature-push guide](docs/多源文献推送操作手册.md) for configuration and verification, and the [upstream-versus-customization ledger](docs/上游与自定义改造清单.md) for an auditable feature history.
+> If required Secrets are not configured yet (such as on this upstream template repository), scheduled runs exit cleanly with a setup reminder rather than failing.
 
-## 📷 Screenshot
-![screenshot](./assets/screenshot.png)
+## Local & Docker Usage
 
-## 🚀 使用 / Start here
+### Local with `uv`
 
-This fork is a general daily-literature service for any research field. It uses arXiv and Semantic Scholar as configured, then ranks, deduplicates and sends the results by email. arXiv can be disabled for fields without a suitable category.
-
-1. **Fork this repository** to your own GitHub account. Run the workflows from that fork; do not set repository Variables `REPOSITORY` or `REF`, otherwise Actions may check out upstream code and bypass this fork's multi-source features.
-2. In your fork, open **Settings → Secrets and variables → Actions**. Set your Zotero and email credentials as **Secrets**. Do not add OpenAI-related Secrets unless you intentionally switch on the optional LLM API mode.
-3. Configure your research profile as **Variables**. The complete field list, including arXiv categories, Semantic Scholar queries and keyword rules, is in the Chinese [multi-source literature-push guide](docs/多源文献推送操作手册.md).
-4. If you do not know how to turn your topic into search terms, copy the [AI configuration prompt](docs/AI配置提示词.md) into an AI chat, fill in your research profile, and paste the returned values into repository Variables. Never provide the AI with API keys, email passwords or other Secrets.
-5. Run **Actions → Test workflow → Run workflow**. Review the email and logs. Once satisfactory, **Send emails daily** runs on weekdays at approximately 10:00 Beijing time.
-
-The test workflow does not write to the production sent-paper history. The formal workflow records successfully delivered papers for 90 days to prevent repeat emails. See the guide for validation logs, troubleshooting and optional Crossref journal monitoring.
-
-### Local Running
-Supported by [uv](https://github.com/astral-sh/uv), this workflow can easily run on your local device if uv is installed:
 ```bash
-# set all the environment variables
-# export ZOTERO_ID=xxxx
-# ...
-cd zotero-arxiv-daily
+# Export required environment variables or create a local .env file
+uv run main.py --dry_run true
 uv run main.py
 ```
-> [!IMPORTANT]
-> The workflow will download and run an LLM (Qwen2.5-3B, the file size of which is about 3G). Make sure your network and hardware can handle it.
 
-> [!WARNING]
-> Other package managers like pip or conda are not tested. You can still use them to install this workflow because there is a `pyproject.toml`, while potential problems exist.
+### Run Unit Tests
 
-## 🚀 Sync with the latest version
-This project is in active development. You can subscribe this repo via `Watch` so that you can be notified once we publish new release.
+All unit tests run using the Python standard library alone:
 
-![Watch](./assets/subscribe_release.png)
+```bash
+python -m unittest discover -s tests -v
+```
 
+### Docker Compose
 
-## 📖 How it works
-*Zotero-arXiv-Daily* firstly retrieves all the papers in your Zotero library and all the papers released in the previous day, via corresponding API. Then it calculates the embedding of each paper's abstract via an embedding model. The score of a paper is its weighted average similarity over all your Zotero papers (newer paper added to the library has higher weight).
+See [assets/use_docker.md](assets/use_docker.md) and [docker-compose.yml](docker-compose.yml).
 
-The TLDR of each paper is generated by a lightweight LLM (Qwen2.5-3b-instruct-q4_k_m), given its title, abstract, introduction, and conclusion (if any). The introduction and conclusion are extracted from the source latex file of the paper.
+## License & Acknowledgements
 
-## 📌 Limitations
-- The recommendation algorithm is very simple, it may not accurately reflect your interest. Welcome better ideas for improving the algorithm!
-- This workflow deploys an LLM on the cpu of Github Action runner, and it takes about 70s to generate a TLDR for one paper. High `MAX_PAPER_NUM` can lead the execution time exceed the limitation of Github Action runner (6h per execution for public repo, and 2000 mins per month for private repo). Commonly, the quota given to public repo is definitely enough for individual use. If you have special requirements, you can deploy the workflow in your own server, or use a self-hosted Github Action runner, or pay for the exceeded execution time.
-
-## 👯‍♂️ Contribution
-Any issue and PR are welcomed! But remember that **each PR should merge to the `dev` branch**.
-
-## 📃 License
-Distributed under the AGPLv3 License. See `LICENSE` for detail.
-
-## ❤️ Acknowledgement
-- [pyzotero](https://github.com/urschrei/pyzotero)
-- [arxiv](https://github.com/lukasschwab/arxiv.py)
-- [sentence_transformers](https://github.com/UKPLab/sentence-transformers)
-- [llama-cpp-python](https://github.com/abetlen/llama-cpp-python)
-
-## ☕ Buy Me A Coffee
-If you find this project helpful, welcome to sponsor me via WeChat or via [ko-fi](https://ko-fi.com/tidedra).
-![wechat_qr](assets/wechat_sponsor.JPG)
-
-
-## 🌟 Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=TideDra/zotero-arxiv-daily&type=Date)](https://star-history.com/#TideDra/zotero-arxiv-daily&Date)
+- Licensed under **AGPLv3** — see [LICENSE](LICENSE).
+- Forked from and grateful to [TideDra/zotero-arxiv-daily](https://github.com/TideDra/zotero-arxiv-daily) (`v0.3.5`). See [docs/上游与自定义改造清单.md](docs/上游与自定义改造清单.md) for the exact upstream-vs-custom boundary.
+- Powered by `pyzotero`, `arxiv`, `sentence-transformers`, `llama-cpp-python`, and the Semantic Scholar Graph API.

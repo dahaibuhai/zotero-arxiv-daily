@@ -1,72 +1,80 @@
 # AI 配置提示词：为任意研究方向生成每日文献推送
 
-这份提示词用于把你的研究简介转换成 GitHub Actions 的检索配置。它只生成公开的 **Variables**，不需要、也绝不能提供 Zotero Key、邮箱授权码、LLM API Key 或任何其他 Secret。
+这份提示词用于把你的研究简介转换成 GitHub Actions 的公开 **Variables**。它不需要、也**绝不能**包含 Zotero Key、邮箱授权码、LLM API Key 或任何其他 Secret。
 
-## 使用方式
+## 使用步骤
 
-1. 先 fork 本仓库，并按[多源文献推送操作手册](多源文献推送操作手册.md)设置 Zotero 与邮箱 Secrets。
-2. 复制下方完整提示词到你常用的 AI 对话中。
-3. 将方括号中的内容替换为自己的信息；不确定的项可以写“请你根据研究方向建议”。
-4. 让 AI 输出 Variables 表后，逐项粘贴到 **Settings → Secrets and variables → Actions → Variables**。
-5. 运行 **Test workflow**，根据邮件前几篇论文再请 AI 做一次小幅调参。
+1. 先 Fork 本仓库，并按[多源文献推送操作手册](多源文献推送操作手册.md)填好 Zotero 与邮箱 Secrets。
+2. 复制下方提示词到任意 AI 对话中，把方括号里的内容替换成自己的研究信息（不确定的项可写“请根据方向建议”）。
+3. 将 AI 输出的 Variables 逐项粘贴到 **Settings → Secrets and variables → Actions → Variables**。
+4. 先在 **Actions → Send emails daily → Run workflow** 中勾选 **`dry_run = true`** 检查选篇与诊断报告，再跑一次 **Test workflow** 查看实际邮件效果。
+
+---
 
 ## 可复制提示词
 
 ```text
-我正在配置 GitHub 仓库 zotero-arxiv-daily 的每日文献推送。请只为我生成 GitHub Actions 的公开 Variables，不要索取、猜测、输出或保存任何 Secret（包括 Zotero Key、邮箱密码和 API Key）。
+我正在配置开源 GitHub 仓库 zotero-arxiv-daily（多源通用版）的每日文献推送。请只为我生成 GitHub Actions 的公开 Variables，绝对不要索取、猜测、输出或保存任何 Secret（包括 Zotero Key、邮箱密码、API Key）。
 
 我的研究资料：
-- 研究方向（一句话）：[例如：高温环境下钼靶磁控溅射的原子尺度机制]
+- 研究方向（一句话）：[例如：固态电池界面离子输运机制 / 医学影像多模态分割 / 高温合金相变与力学性能]
 - 核心科学问题：[问题 1；问题 2]
-- 主要材料、对象或体系：[材料/样品/疾病/数据集/理论对象]
+- 主要材料、对象或体系：[材料 / 样品 / 疾病 / 数据集 / 理论对象]
 - 主要方法、模型或实验技术：[方法 1；方法 2]
-- 重要同义词、缩写和英文术语：[术语列表]
+- 重要英文术语、同义词和缩写：[术语列表]
 - 明确不想收到的相邻主题：[主题列表；没有则写“无”]
-- 希望邮件语言：[Chinese 或 English]
+- 希望 TL;DR 邮件语言：[Chinese 或 English]
+- 所在时区：[例如：Asia/Shanghai]
 - arXiv 是否覆盖本方向：[是 / 否 / 不确定，请判断]
-- 希望每天最多推荐几篇：[建议 5–15]
+- 希望每天最多推荐几篇：[建议 6–12，默认 10]
 
-请按以下规则工作：
-1. 先判断这个方向是否有合适的 arXiv 分类。若有，给出 1–3 个分类缩写，并用 `+` 连接；若没有合适分类，设置 `ENABLE_ARXIV` 为 `false`，并令 `ARXIV_QUERY` 为空。不要为了填满配置而给出无关分类。
-2. 生成 5–20 条 `KEYWORDS_BOOST`。每行格式必须是 `英文短语:权重`，权重为 1–6；优先保留具体的研究对象、方法和核心问题，避免只有“simulation”“experiment”等泛词。
-3. 将 `KEYWORD_FILTER_MODE` 设为 `boost`，`KEYWORDS_REQUIRE` 默认留空。只有当某个术语对研究范围绝对必要时，才建议 hard 筛选。
-4. `KEYWORDS_EXCLUDE` 只列明确无关的主题，每行一条；不要堆积大量排除词。
-5. 生成 3–8 条英文 `SEMANTIC_SCHOLAR_QUERIES`，每行一条。每条应包含核心主题和必要限定词，兼顾召回率与精确性；不要重复同义词堆砌。
-6. 第一次配置使用 `SEMANTIC_SCHOLAR_DAYS=7`、`SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY=5`、`KEYWORD_BOOST_WEIGHT=1.5`、`SEND_EMPTY=false`。每日默认最多推送 5 篇 arXiv 和 5 篇 Semantic Scholar；后者不足时优先用影响力前 25% 的旧文献补位，再从满足相同相关度门槛的旧文献中补齐。保留最低 20 次引用、最低相关度 0.65、无关键词命中时最低相关度 0.78 的门槛。除非我另有要求，不要启用 Crossref。
-7. 不要修改 Python、YAML workflow 或 Secrets；本仓库的研究方向配置必须只通过 GitHub Variables 完成。
+请严格按以下规则生成配置：
+1. 先判断这个方向是否有合适的 arXiv 分类。若有，给出 1–3 个最精准的官方分类缩写并用 `+` 连接；若无合适分类，设 `ENABLE_ARXIV=false` 且 `ARXIV_QUERY` 留空，不要硬凑无关分类。
+2. 生成 8–20 条 `KEYWORDS_BOOST`，每行格式为 `英文短语:权重`（权重 1–6）。优先写具体对象、方法和核心问题，避免只写 `simulation`、`model`、`experiment` 等过泛词。
+3. 将 `KEYWORD_FILTER_MODE` 设为 `boost`，`KEYWORDS_REQUIRE` 默认留空；只有某核心词绝对必不可少时才建议改用 `hard`。
+4. `KEYWORDS_EXCLUDE` 只列明确会造成噪声的相邻方向，每行一条，保持精炼（建议 3–10 条）。
+5. 生成 4–10 条英文 `SEMANTIC_SCHOLAR_QUERIES`，每行一条。每条用双引号组合核心主题与限定词，兼顾召回率与精确性，避免无意义同义词堆砌。
+6. 首轮参数使用程序当前默认值：`ENABLE_ARXIV_BACKFILL=true`、`ARXIV_BACKFILL_MAX_DAYS=14`、`ARXIV_BACKFILL_RESULTS_PER_CATEGORY=200`、`ENABLE_SEMANTIC_SCHOLAR=true`、`SEMANTIC_SCHOLAR_DAYS=14`、`SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY=20`、`ENABLE_CLASSIC_FALLBACK=true`、`CLASSIC_FALLBACK_MIN_CITATIONS=5`、`CLASSIC_FALLBACK_RELEVANCE_THRESHOLD=0.65`、`CLASSIC_FALLBACK_NO_KEYWORD_RELEVANCE_THRESHOLD=0.78`、`CLASSIC_FALLBACK_IMPACT_TOP_FRACTION=0.25`、`SIMILARITY_TOP_K=10`、`KEYWORD_BOOST_WEIGHT=1.0`、`SEND_EMPTY=false`、`SENT_HISTORY_DAYS=90`。每日配额默认 `ARXIV_QUOTA=5`、`SEMANTIC_SCHOLAR_QUOTA=5`、`MAX_PAPER_NUM=10`（若关闭 arXiv，可设为 `ARXIV_QUOTA=0`、`SEMANTIC_SCHOLAR_QUOTA=8`、`MAX_PAPER_NUM=8`）。
+7. 不要修改 Python 代码、YAML 工作流或 Secrets；本仓库的全部领域定制只通过 GitHub Variables 完成。
 
-请按下面的顺序输出：
-A. 研究范围判断：说明 arXiv 是否适合本方向，以及最可能的噪声来源。
-B. 可直接粘贴的 Variables 表：必须包含下列每一项，保留多行值的换行。
+请按下面顺序输出：
+A. 研究范围与数据源判断：说明 arXiv 是否适合该方向，以及最可能的噪声来源。
+B. 可直接逐项粘贴的 Variables 表格/代码块，必须包含下列每一项（多行值保留真实换行）：
    ENABLE_ARXIV
    ARXIV_QUERY
+   ENABLE_ARXIV_BACKFILL
+   ARXIV_BACKFILL_MAX_DAYS
+   ARXIV_BACKFILL_RESULTS_PER_CATEGORY
+   ENABLE_SEMANTIC_SCHOLAR
+   SEMANTIC_SCHOLAR_QUERIES
+   SEMANTIC_SCHOLAR_DAYS
+   SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY
+   ENABLE_CLASSIC_FALLBACK
+   CLASSIC_FALLBACK_MIN_CITATIONS
+   CLASSIC_FALLBACK_RELEVANCE_THRESHOLD
+   CLASSIC_FALLBACK_NO_KEYWORD_RELEVANCE_THRESHOLD
+   CLASSIC_FALLBACK_IMPACT_TOP_FRACTION
+   ARXIV_QUOTA
+   SEMANTIC_SCHOLAR_QUOTA
+   MAX_PAPER_NUM
+   SIMILARITY_TOP_K
    KEYWORD_FILTER_MODE
    KEYWORDS_BOOST
    KEYWORDS_REQUIRE
    KEYWORDS_EXCLUDE
    KEYWORD_BOOST_WEIGHT
-   ENABLE_SEMANTIC_SCHOLAR
-   SEMANTIC_SCHOLAR_QUERIES
-   SEMANTIC_SCHOLAR_DAYS
-   SEMANTIC_SCHOLAR_MAX_RESULTS_PER_QUERY
-   ARXIV_QUOTA
-   SEMANTIC_SCHOLAR_QUOTA
-   ENABLE_CLASSIC_FALLBACK
-   CLASSIC_FALLBACK_CANDIDATES_PER_QUERY
-   CLASSIC_FALLBACK_MIN_CITATIONS
-   CLASSIC_FALLBACK_RELEVANCE_THRESHOLD
-   CLASSIC_FALLBACK_NO_KEYWORD_RELEVANCE_THRESHOLD
-   CLASSIC_FALLBACK_IMPACT_TOP_FRACTION
-   MAX_PAPER_NUM
-   SEND_EMPTY
    LANGUAGE
-C. 运行 Test workflow 后，我应检查的 3 个现象。
-D. 只给出一次“首轮配置”；不要在没有测试结果时提供多个互相冲突的方案。
+   TIMEZONE
+   SEND_EMPTY
+   SENT_HISTORY_DAYS
+C. 运行一次 `dry_run=true` 后，我应该重点检查的 3 项指标与微调方向。
+D. 只给出一套明确的首轮配置，不要同时给出多个互相冲突的备选方案。
 ```
 
-## 安全边界
+---
 
-- AI 只需要研究主题和公开术语；绝不粘贴 Secrets 页面中的任何值或截图。
-- `SEMANTIC_SCHOLAR_API_KEY` 也是可选 Secret。首次可使用匿名访问；遇到限流后再考虑申请自己的 key。
-- `USE_LLM_API`、`OPENAI_API_KEY`、`OPENAI_API_BASE` 和 `MODEL_NAME` 与检索配置无关。默认不设置，系统会使用本地模型生成 TLDR。
-- AI 的结果是首轮检索假设，不是领域结论。首次邮件应重点查看前 3–5 篇论文，再按实际噪声微调查询词或排除词。
+## 安全提醒
+
+- AI 只需要公开的研究方向和学术术语，**绝不要粘贴任何 Secrets 值或配置截图**。
+- `SEMANTIC_SCHOLAR_API_KEY` 与 LLM API Secrets 均非必填；首次验证完全可以用免费匿名 Semantic Scholar + 本地模型直接跑通。
+- AI 生成的是首轮检索假设，建议跑一次 `dry_run=true` 下载 `literature-diagnostics` 检查前 10 篇候选和淘汰理由后再做小步微调。
