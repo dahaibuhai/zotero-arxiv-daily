@@ -1,7 +1,14 @@
 from functools import cached_property
 
-from llm import get_llm
+from llm import build_tldr_messages, fallback_tldr, get_llm
 from text_matching import extract_code_url
+
+try:
+    from loguru import logger
+except ImportError:
+    import logging
+
+    logger = logging.getLogger(__name__)
 
 MAX_TLDR_PROMPT_TOKENS = 4000
 MAX_TLDR_PROMPT_CHARS = 12000
@@ -66,22 +73,21 @@ class ExternalPaper:
         self.keyword_hits = []
         self.code_url = code_url or extract_code_url(self.summary)
         self.affiliations = None
+        self.llm_score = None
+        self.llm_reason = ""
+        self.llm_keep = None
 
     @cached_property
     def tldr(self) -> str:
         llm = get_llm()
-        prompt = truncate_prompt(
-            f"Given the title and abstract of a scientific paper, "
-            f"generate a one-sentence TLDR summary in {llm.lang}.\n\n"
-            f"Title: {self.title}\n\n"
-            f"Abstract: {self.summary}"
-        )
-        return llm.generate(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You summarize scientific papers accurately and concisely.",
-                },
-                {"role": "user", "content": prompt},
-            ]
-        )
+        messages = build_tldr_messages(llm.lang, self.title, self.summary)
+        messages[-1]["content"] = truncate_prompt(messages[-1]["content"])
+        try:
+            generated = llm.generate(messages=messages)
+            if generated:
+                return generated
+        except Exception as exc:
+            logger.warning(
+                f"TLDR generation failed for {self.arxiv_id}; falling back to abstract excerpt: {exc}"
+            )
+        return fallback_tldr(self.title, self.summary)

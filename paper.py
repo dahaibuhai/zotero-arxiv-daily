@@ -8,11 +8,17 @@ from typing import Optional
 from urllib.error import HTTPError, URLError
 
 import arxiv
-from loguru import logger
 
-from llm import get_llm
+from llm import build_tldr_messages, fallback_tldr, get_llm
 from providers.common import truncate_prompt
 from text_matching import extract_code_url
+
+try:
+    from loguru import logger
+except ImportError:
+    import logging
+
+    logger = logging.getLogger(__name__)
 
 
 def join_tex_contents(tex_map: dict[str, Optional[str]]) -> str:
@@ -56,6 +62,9 @@ class ArxivPaper:
         self.source = "arXiv"
         self.venue = "arXiv"
         self.link_label = "PDF"
+        self.llm_score = None
+        self.llm_reason = ""
+        self.llm_keep = None
 
     @property
     def title(self) -> str:
@@ -206,29 +215,18 @@ class ArxivPaper:
                 conclusion = match.group(0)
 
         llm = get_llm()
-        prompt = """Given the title, abstract, introduction and the conclusion (if any) of a paper in latex format, generate a one-sentence TLDR summary in __LANG__:
+        messages = build_tldr_messages(llm.lang, self.title, self.summary, introduction, conclusion)
+        messages[-1]["content"] = truncate_prompt(messages[-1]["content"], max_tokens=4000)
 
-\\title{__TITLE__}
-\\begin{abstract}__ABSTRACT__\\end{abstract}
-__INTRODUCTION__
-__CONCLUSION__
-"""
-        prompt = prompt.replace("__LANG__", llm.lang)
-        prompt = prompt.replace("__TITLE__", self.title)
-        prompt = prompt.replace("__ABSTRACT__", self.summary)
-        prompt = prompt.replace("__INTRODUCTION__", introduction)
-        prompt = prompt.replace("__CONCLUSION__", conclusion)
-        prompt = truncate_prompt(prompt, max_tokens=4000)
-
-        return llm.generate(
-            messages=[
-                {
-                    "role": "system",
-                    "content": "You are an assistant who perfectly summarizes scientific paper, and gives the core idea of the paper to the user.",
-                },
-                {"role": "user", "content": prompt},
-            ]
-        )
+        try:
+            generated = llm.generate(messages=messages)
+            if generated:
+                return generated
+        except Exception as exc:
+            logger.warning(
+                f"TLDR generation failed for {self.arxiv_id}; falling back to abstract excerpt: {exc}"
+            )
+        return fallback_tldr(self.title, self.summary)
 
     @cached_property
     def affiliations(self) -> Optional[list[str]]:
@@ -250,23 +248,27 @@ __CONCLUSION__
         )
         prompt = truncate_prompt(prompt, max_tokens=4000)
         llm = get_llm()
-        raw_affiliations = llm.generate(
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You are an assistant who perfectly extracts affiliations of authors from the author "
-                        "information of a paper. You should return a python list of affiliations sorted by the "
-                        "author order, like ['Tsinghua University', 'Peking University']. If an affiliation "
-                        "consists of multi-level affiliations, like 'Department of Computer Science, Tsinghua "
-                        "University', return the top-level affiliation 'Tsinghua University' only. Do not "
-                        "contain duplicated affiliations. If there is no affiliation found, return []. "
-                        "Return only the final Python list and no intermediate text."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ]
-        )
+        try:
+            raw_affiliations = llm.generate(
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are an assistant who perfectly extracts affiliations of authors from the author "
+                            "information of a paper. You should return a python list of affiliations sorted by the "
+                            "author order, like ['Tsinghua University', 'Peking University']. If an affiliation "
+                            "consists of multi-level affiliations, like 'Department of Computer Science, Tsinghua "
+                            "University', return the top-level affiliation 'Tsinghua University' only. Do not "
+                            "contain duplicated affiliations. If there is no affiliation found, return []. "
+                            "Return only the final Python list and no intermediate text."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ]
+            )
+        except Exception as exc:
+            logger.warning(f"Failed to extract affiliations for {self.arxiv_id}: {exc}")
+            return None
 
         parsed = parse_affiliations_response(raw_affiliations)
         if parsed is None:

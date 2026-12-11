@@ -19,7 +19,12 @@ from daily_delivery import DEFAULT_TIMEZONE, record_delivery, should_skip_schedu
 from dedupe import dedupe_papers
 from eligibility import collect_arxiv_backfill, filter_candidates
 from keyword_ranker import combine_relevance_score
-from llm import set_global_llm
+from llm import DEFAULT_LLM_TIMEOUT, set_global_llm
+from llm_reranker import (
+    DEFAULT_MAX_CANDIDATES,
+    DEFAULT_MIN_SCORE,
+    rerank_and_filter_with_llm,
+)
 from network_retry import retry_transient
 from paper import ArxivPaper
 from providers.arxiv_recent import fetch_recent_arxiv_papers, parse_arxiv_categories
@@ -258,11 +263,36 @@ def build_parser() -> argparse.ArgumentParser:
     add_argument("--sent_history_path", type=str, default="data/sent_history.json")
     add_argument("--sent_history_days", type=int, default=90)
 
-    add_argument("--use_llm_api", type=bool, default=False, help="Use an OpenAI-compatible API for TLDR")
+    add_argument("--use_llm_api", type=bool, default=False, help="Use an OpenAI-compatible API for screening and TLDR")
     add_argument("--openai_api_key", type=str, default=None, help="OpenAI-compatible API key")
     add_argument("--openai_api_base", type=str, default="https://api.openai.com/v1", help="OpenAI-compatible base URL")
     add_argument("--model_name", type=str, default="gpt-4o-mini", help="LLM model name for API mode")
-    add_argument("--language", type=str, default="English", help="Language of generated TLDR")
+    add_argument("--language", type=str, default="English", help="Language of generated TLDR and AI notes")
+    add_argument("--llm_timeout", type=float, default=DEFAULT_LLM_TIMEOUT, help="LLM API request timeout in seconds")
+    add_argument(
+        "--enable_llm_rerank",
+        type=bool,
+        default=False,
+        help="Optional batch LLM relevance screening when USE_LLM_API=true",
+    )
+    add_argument(
+        "--llm_rerank_candidates",
+        type=int,
+        default=DEFAULT_MAX_CANDIDATES,
+        help="Maximum top candidates evaluated by batch LLM screening",
+    )
+    add_argument(
+        "--llm_rerank_min_score",
+        type=float,
+        default=DEFAULT_MIN_SCORE,
+        help="Minimum 0..100 LLM relevance score required to keep a paper",
+    )
+    add_argument(
+        "--llm_research_profile",
+        type=str,
+        default="",
+        help="Optional short description of your research focus for LLM screening",
+    )
     parser.add_argument("--debug", action="store_true", help="Debug mode")
     return parser
 
@@ -342,6 +372,17 @@ def main() -> None:
         logger.warning("Zotero corpus has 0 papers with abstracts; semantic relevance scores will be 0.")
 
     ranker = ZoteroRanker(corpus, top_k=args.similarity_top_k)
+
+    api_llm = None
+    if args.use_llm_api:
+        logger.info("Initializing OpenAI-compatible LLM API client ({}).", args.model_name)
+        api_llm = set_global_llm(
+            api_key=args.openai_api_key,
+            base_url=args.openai_api_base,
+            model=args.model_name,
+            lang=args.language,
+            timeout=args.llm_timeout,
+        )
 
     papers = []
     if has_arxiv:
@@ -427,6 +468,51 @@ def main() -> None:
             on_error=backfill_error,
         )
 
+    if papers:
+        logger.info("Reranking {} new papers with Zotero Top-{} similarity...", len(papers), args.similarity_top_k)
+        papers = ranker.rank(papers)
+        for paper in papers:
+            combined, bonus = combine_relevance_score(
+                getattr(paper, "semantic_score", 0.0),
+                getattr(paper, "keyword_score", 0.0),
+                keyword_boost_weight=args.keyword_boost_weight,
+            )
+            paper.combined_score = combined
+            paper.keyword_bonus = bonus
+            paper.score = combined / 10.0
+
+        papers = sorted(papers, key=lambda paper: paper.combined_score, reverse=True)
+
+    if api_llm is not None and args.enable_llm_rerank and papers:
+        logger.info(
+            "Running optional LLM batch screening on up to {} new candidates (min_score={:.0f})...",
+            args.llm_rerank_candidates,
+            args.llm_rerank_min_score,
+        )
+        papers, llm_new_audit = rerank_and_filter_with_llm(
+            papers,
+            api_llm,
+            corpus=corpus,
+            research_profile=args.llm_research_profile,
+            keywords_boost=args.keywords_boost,
+            keywords_exclude=args.keywords_exclude,
+            language=args.language,
+            max_candidates=args.llm_rerank_candidates,
+            min_score=args.llm_rerank_min_score,
+            arxiv_quota=args.arxiv_quota,
+            semantic_scholar_quota=args.semantic_scholar_quota,
+            is_classic=False,
+        )
+        diagnostic["llm_rerank_new"] = llm_new_audit
+        write_json("logs/eligibility_report.json", diagnostic)
+        logger.info(
+            "LLM screening (new): evaluated={}, kept={}, rejected={}, errors={}.",
+            llm_new_audit["evaluated"],
+            llm_new_audit["kept"],
+            llm_new_audit["rejected"],
+            len(llm_new_audit["errors"]),
+        )
+
     classic_papers = []
     classic_history = {}
     semantic_after_filters = sum(getattr(paper, "source", "") == "Semantic Scholar" for paper in papers)
@@ -449,6 +535,7 @@ def main() -> None:
             budgets.append(args.classic_fallback_max_candidates_per_query)
 
         all_classic_candidates = []
+        classic_llm_audits = []
         for candidate_budget in budgets:
             skip = 0 if candidate_budget == budgets[0] else budgets[0]
             logger.info("Classic candidate search: ranks {}..{} per query.", skip + 1, candidate_budget)
@@ -493,29 +580,42 @@ def main() -> None:
                     minimum_candidates=len(ranked_pool),
                     queries_raw=args.semantic_scholar_queries,
                 )
+                if api_llm is not None and args.enable_llm_rerank and classic_papers:
+                    already_kept = [p for p in classic_papers if getattr(p, "llm_keep", None) is True]
+                    unscreened = [p for p in classic_papers if getattr(p, "llm_keep", None) is None]
+                    if unscreened:
+                        screened, classic_audit = rerank_and_filter_with_llm(
+                            unscreened,
+                            api_llm,
+                            corpus=corpus,
+                            research_profile=args.llm_research_profile,
+                            keywords_boost=args.keywords_boost,
+                            keywords_exclude=args.keywords_exclude,
+                            language=args.language,
+                            max_candidates=max(semantic_fallback_needed * 3, 10),
+                            min_score=args.llm_rerank_min_score,
+                            is_classic=True,
+                        )
+                        classic_llm_audits.append({"budget": candidate_budget, **classic_audit})
+                        classic_papers = sorted(
+                            already_kept + screened,
+                            key=lambda p: getattr(p, "classic_score", 0.0),
+                            reverse=True,
+                        )
+                    else:
+                        classic_papers = already_kept
             if len(classic_papers) >= semantic_fallback_needed:
                 break
+
+        if classic_llm_audits:
+            diagnostic["llm_rerank_classic"] = classic_llm_audits
+            write_json("logs/eligibility_report.json", diagnostic)
 
         logger.info(
             "Selected {} classic Semantic Scholar fallback papers for a {}-paper shortfall.",
             len(classic_papers),
             semantic_fallback_needed,
         )
-
-    if papers:
-        logger.info("Reranking {} new papers with Zotero Top-{} similarity...", len(papers), args.similarity_top_k)
-        papers = ranker.rank(papers)
-        for paper in papers:
-            combined, bonus = combine_relevance_score(
-                getattr(paper, "semantic_score", 0.0),
-                getattr(paper, "keyword_score", 0.0),
-                keyword_boost_weight=args.keyword_boost_weight,
-            )
-            paper.combined_score = combined
-            paper.keyword_bonus = bonus
-            paper.score = combined / 10.0
-
-        papers = sorted(papers, key=lambda paper: paper.combined_score, reverse=True)
 
     papers, arxiv_selected, new_semantic_selected, classic_selected = select_source_quotas(
         papers,
@@ -546,6 +646,8 @@ def main() -> None:
             "id": str(getattr(paper, "arxiv_id", "")),
             "semantic_score": round(float(getattr(paper, "semantic_score", 0.0)), 1),
             "combined_score": round(float(getattr(paper, "combined_score", 0.0)), 1),
+            "llm_score": getattr(paper, "llm_score", None),
+            "llm_reason": getattr(paper, "llm_reason", ""),
             "backfill_days": getattr(paper, "arxiv_backfill_days", 0),
             "classic": bool(getattr(paper, "is_classic_fallback", False)),
         }
@@ -557,10 +659,11 @@ def main() -> None:
         report = []
         for paper in papers:
             logger.info(
-                "Dry-run selection: source={}, overall={:.0f}/100, semantic={:.0f}/100, keywords={}, title={}",
+                "Dry-run selection: source={}, overall={:.0f}/100, semantic={:.0f}/100, llm={}, keywords={}, title={}",
                 paper.source,
-                getattr(paper, "combined_score", 0.0),
+                getattr(paper, "combined_score", 0.0) or getattr(paper, "classic_score", 0.0),
                 getattr(paper, "semantic_score", 0.0),
+                getattr(paper, "llm_score", "N/A"),
                 ", ".join(getattr(paper, "keyword_hits", [])[:5]) or "None",
                 paper.title,
             )
@@ -569,8 +672,12 @@ def main() -> None:
                     "title": paper.title,
                     "source": paper.source,
                     "classic": bool(getattr(paper, "is_classic_fallback", False)),
-                    "overall_score": round(float(getattr(paper, "combined_score", 0.0)), 1),
+                    "overall_score": round(
+                        float(getattr(paper, "combined_score", 0.0) or getattr(paper, "classic_score", 0.0)), 1
+                    ),
                     "semantic_score": round(float(getattr(paper, "semantic_score", 0.0)), 1),
+                    "llm_score": getattr(paper, "llm_score", None),
+                    "llm_reason": getattr(paper, "llm_reason", ""),
                     "keyword_hits": list(getattr(paper, "keyword_hits", [])),
                     "backfill_days": getattr(paper, "arxiv_backfill_days", 0),
                     "published": getattr(paper, "publication_date", ""),
@@ -589,15 +696,7 @@ def main() -> None:
         if not args.send_empty:
             sys.exit(0)
     else:
-        if args.use_llm_api:
-            logger.info("Using OpenAI-compatible API as global LLM ({}).", args.model_name)
-            set_global_llm(
-                api_key=args.openai_api_key,
-                base_url=args.openai_api_base,
-                model=args.model_name,
-                lang=args.language,
-            )
-        else:
+        if api_llm is None:
             logger.info("Using local GGUF LLM (Qwen2.5-3B-Instruct) for TLDR.")
             set_global_llm(lang=args.language)
 

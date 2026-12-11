@@ -27,7 +27,7 @@ Built on top of [TideDra/zotero-arxiv-daily](https://github.com/TideDra/zotero-a
 - **Top-K Zotero semantic ranking**: Uses recency-weighted **Top-K nearest-neighbor similarity** (`SIMILARITY_TOP_K`, default `10`) against your Zotero abstracts so multi-topic libraries do not dilute papers matching one specific research thread, blended with a bounded keyword bonus so keywords cannot drown out semantic relevance.
 - **Deduplication & delivery ledger**: Deduplicates across sources by DOI, versionless arXiv ID, and normalized title; retains 90-day delivery history (`data/sent_history.json`), permanent classic history (`data/classic_sent_history.json`), and same-day local timezone deduplication (`data/daily_delivery.json`).
 - **Auditable & zero-side-effect testing**: Every run uploads `logs/eligibility_report.json` showing the exact candidate funnel (`fetched → deduplicated → history → keywords → eligible`). Supports `dry_run=true` on the production workflow and an isolated `Test workflow` that never writes back to your repository.
-- **Free local LLM or OpenAI-compatible API**: Runs `Qwen2.5-3B-Instruct-GGUF` locally on GitHub Actions CPU (with `actions/cache` for HuggingFace models & `uv`), or switches to any OpenAI-compatible API when `USE_LLM_API=true`.
+- **Free local LLM or OpenAI-compatible API (+ optional batch AI screening)**: Runs `Qwen2.5-3B-Instruct-GGUF` locally on GitHub Actions CPU (with `actions/cache` for HuggingFace models & `uv`), or switches to any OpenAI-compatible API when `USE_LLM_API=true` — with optional batch relevance screening & reranking (`ENABLE_LLM_RERANK=true`, off by default) and automatic graceful fallback on API errors.
 
 ## Pipeline Overview
 
@@ -70,10 +70,10 @@ Go to **Settings → Secrets and variables → Actions → Secrets** and add:
 | `SENDER_PASSWORD` | Yes | Email app password / authorization code |
 | `RECEIVER` | Yes | Recipient email address |
 | `SEMANTIC_SCHOLAR_API_KEY` | Optional | Increases Semantic Scholar rate limits; anonymous access works if omitted |
-| `USE_LLM_API` | Optional | Set to `true` to use an OpenAI-compatible API instead of the local Qwen2.5-3B model |
-| `OPENAI_API_KEY` | Optional | Required only when `USE_LLM_API=true` |
-| `OPENAI_API_BASE` | Optional | Custom OpenAI-compatible endpoint (default `https://api.openai.com/v1`) |
-| `MODEL_NAME` | Optional | Model name for API mode (default `gpt-4o-mini`) |
+| `USE_LLM_API` | Optional | Set to `true` (in Secrets or Variables) to use an OpenAI-compatible API instead of the local Qwen2.5-3B model |
+| `OPENAI_API_KEY` | Optional | Required only when `USE_LLM_API=true` (keep in Secrets) |
+| `OPENAI_API_BASE` | Optional | Custom OpenAI-compatible endpoint in Secrets or Variables (default `https://api.openai.com/v1`) |
+| `MODEL_NAME` | Optional | Model name for API mode in Secrets or Variables (default `gpt-4o-mini`) |
 
 ### 3. Configure Your Research Profile (Variables)
 
@@ -105,7 +105,12 @@ Go to **Settings → Secrets and variables → Actions → Variables**. At minim
 | `KEYWORDS_EXCLUDE` | *(empty)* | Multi-line excluded phrases (removed regardless of mode) |
 | `KEYWORD_BOOST_WEIGHT` | `1.0` | Multiplier for the bounded keyword bonus (capped at +20 pts on a 0–100 scale) |
 | `ZOTERO_IGNORE` | *(empty)* | Gitignore-style Zotero collection paths to exclude from the relevance corpus |
-| `LANGUAGE` | `English` | TL;DR output language (e.g., `English`, `Chinese`) |
+| `LANGUAGE` | `English` | TL;DR and AI relevance note output language (e.g., `English`, `Chinese`) |
+| `ENABLE_LLM_RERANK` | `false` | Optional batch LLM relevance screening on top candidates (active only when `USE_LLM_API=true`) |
+| `LLM_RERANK_CANDIDATES` | `25` | Max top candidates evaluated per run by batch LLM screening |
+| `LLM_RERANK_MIN_SCORE` | `40` | Minimum 0–100 LLM relevance score required to keep a paper |
+| `LLM_RESEARCH_PROFILE` | *(empty)* | Optional short description of your focus passed to LLM screening (combined with recent Zotero titles) |
+| `LLM_TIMEOUT` | `60` | Per-request timeout (seconds) for OpenAI-compatible API calls |
 | `TIMEZONE` | `Asia/Shanghai` | IANA timezone for email dates and same-day delivery deduplication |
 | `SEND_EMPTY` | `false` | Whether to send an email when 0 papers pass filtering |
 | `SENT_HISTORY_DAYS` | `90` | Retention window in days for ordinary sent-paper deduplication |

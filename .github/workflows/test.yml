@@ -64,11 +64,16 @@ jobs:
           MAX_PAPER_NUM: ${{ vars.MAX_PAPER_NUM || '10' }}
           ARXIV_QUOTA: ${{ vars.ARXIV_QUOTA || '5' }}
           SEMANTIC_SCHOLAR_QUOTA: ${{ vars.SEMANTIC_SCHOLAR_QUOTA || '5' }}
-          USE_LLM_API: ${{ secrets.USE_LLM_API }}
+          USE_LLM_API: ${{ secrets.USE_LLM_API || vars.USE_LLM_API }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_API_BASE: ${{ secrets.OPENAI_API_BASE }}
-          MODEL_NAME: ${{ secrets.MODEL_NAME }}
+          OPENAI_API_BASE: ${{ secrets.OPENAI_API_BASE || vars.OPENAI_API_BASE }}
+          MODEL_NAME: ${{ secrets.MODEL_NAME || vars.MODEL_NAME }}
           LANGUAGE: ${{ vars.LANGUAGE || 'English' }}
+          LLM_TIMEOUT: ${{ vars.LLM_TIMEOUT || '60' }}
+          ENABLE_LLM_RERANK: ${{ vars.ENABLE_LLM_RERANK || 'false' }}
+          LLM_RERANK_CANDIDATES: ${{ vars.LLM_RERANK_CANDIDATES || '25' }}
+          LLM_RERANK_MIN_SCORE: ${{ vars.LLM_RERANK_MIN_SCORE || '40' }}
+          LLM_RESEARCH_PROFILE: ${{ vars.LLM_RESEARCH_PROFILE }}
           KEYWORD_FILTER_MODE: ${{ vars.KEYWORD_FILTER_MODE || 'boost' }}
           KEYWORDS_BOOST: ${{ vars.KEYWORDS_BOOST }}
           KEYWORDS_REQUIRE: ${{ vars.KEYWORDS_REQUIRE }}

@@ -77,4 +77,5 @@ D. 只给出一套明确的首轮配置，不要同时给出多个互相冲突�
 
 - AI 只需要公开的研究方向和学术术语，**绝不要粘贴任何 Secrets 值或配置截图**。
 - `SEMANTIC_SCHOLAR_API_KEY` 与 LLM API Secrets 均非必填；首次验证完全可以用免费匿名 Semantic Scholar + 本地模型直接跑通。
+- 若后续想提速并提升主题过滤精度，可在 Secrets 填入 `OPENAI_API_KEY`（并设 `USE_LLM_API=true`、`OPENAI_API_BASE`、`MODEL_NAME`），再在 Variables 中把 `ENABLE_LLM_RERANK` 设为 `true`、填入简短的 `LLM_RESEARCH_PROFILE` 即可开启批量 AI 相关性复筛（API 异常时自动降级，不会漏发）。
 - AI 生成的是首轮检索假设，建议跑一次 `dry_run=true` 下载 `literature-diagnostics` 检查前 10 篇候选和淘汰理由后再做小步微调。

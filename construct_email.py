@@ -168,6 +168,7 @@ def render_overview_card(papers: list, digest_date: str) -> str:
         if getattr(p, "source", "") == "Semantic Scholar" and not getattr(p, "is_classic_fallback", False)
     ]
     s2_classic = [p for p in papers if getattr(p, "is_classic_fallback", False)]
+    ai_vetted = sum(1 for p in papers if getattr(p, "llm_score", None) is not None)
 
     badges = []
     for label, count, bg, fg in (
@@ -175,6 +176,7 @@ def render_overview_card(papers: list, digest_date: str) -> str:
         ("arXiv Backfill", len(arxiv_backfill), "#e0e7ff", "#3730a3"),
         ("Semantic Scholar", len(s2_new), "#dcfce7", "#166534"),
         ("Classic Fallback", len(s2_classic), "#fef3c7", "#92400e"),
+        ("AI Screened", ai_vetted, "#f3e8ff", "#6b21a8"),
     ):
         if count:
             badges.append(
@@ -240,6 +242,7 @@ def get_block_html(
     link_label: str = "PDF",
     score_details: str = "",
     score_label: str = "Overall score",
+    ai_note_html: str = "",
 ) -> str:
     safe_title = escape(title or "")
     safe_authors = escape(authors or "Unknown authors")
@@ -270,6 +273,11 @@ def get_block_html(
         if safe_code_url
         else ""
     )
+    ai_note_row = (
+        f'<tr><td style="padding: 6px 0 4px 0;">{ai_note_html}</td></tr>'
+        if ai_note_html
+        else ""
+    )
 
     return f"""
     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; background-color: #ffffff; margin-bottom: 12px;">
@@ -288,6 +296,7 @@ def get_block_html(
           <strong>{safe_score_label}:</strong> {rate}{score_details}
         </td>
       </tr>
+      {ai_note_row}
       <tr>
         <td style="font-size: 13px; color: #1f2937; padding: 4px 0;">
           <strong>Keywords:</strong> {keyword_hits_html}
@@ -334,11 +343,16 @@ def render_paper_block(paper) -> str:
     keyword_hits_html = _render_keyword_pills(list(getattr(paper, "keyword_hits", []) or []))
 
     detail_parts: list[str] = []
+    llm_score = getattr(paper, "llm_score", None)
+    llm_reason = (getattr(paper, "llm_reason", "") or "").strip()
+
     if getattr(paper, "is_classic_fallback", False):
         publication_date = escape(getattr(paper, "publication_date", "") or "Unknown")
+        ai_part = f" &middot; <strong>AI Relevance:</strong> {float(llm_score):.0f}/100" if llm_score is not None else ""
         detail_parts.append(
             "<br>"
             f'<strong>Relevance:</strong> {float(getattr(paper, "relevance_percent", 0.0)):.0f}/100'
+            f"{ai_part}"
             f' &middot; <strong>Citation impact:</strong> {float(getattr(paper, "impact_percent", 0.0)):.0f}/100'
             f' &middot; <strong>Citations:</strong> {int(getattr(paper, "citation_count", 0) or 0)}'
             f' (Influential: {int(getattr(paper, "influential_citation_count", 0) or 0)})'
@@ -347,14 +361,27 @@ def render_paper_block(paper) -> str:
     else:
         semantic_val = float(getattr(paper, "semantic_score", 0.0) or 0.0)
         bonus_val = float(getattr(paper, "keyword_bonus", 0.0) or 0.0)
+        breakdown_items = []
         if semantic_val > 0 or bonus_val > 0:
             bonus_text = f" + {bonus_val:.0f} keyword boost" if bonus_val >= 0.5 else ""
+            breakdown_items.append(f"Semantic {semantic_val:.0f}/100{bonus_text}")
+        if llm_score is not None:
+            breakdown_items.append(f"AI {float(llm_score):.0f}/100")
+        if breakdown_items:
             detail_parts.append(
-                f' <span style="color: #6b7280;">(Semantic {semantic_val:.0f}/100{bonus_text})</span>'
+                f' <span style="color: #6b7280;">({" · ".join(breakdown_items)})</span>'
             )
         published = (getattr(paper, "publication_date", "") or "")[:10]
         if published:
             detail_parts.append(f"<br><strong>Published:</strong> {escape(published)}")
+
+    ai_note_html = ""
+    if llm_reason:
+        ai_note_html = (
+            '<div style="padding: 8px 12px; background-color: #eff6ff; border-left: 3px solid #2563eb; '
+            'border-radius: 4px; font-size: 13px; color: #1e3a5f; line-height: 1.5;">'
+            f"<strong>AI Relevance Note:</strong> {escape(llm_reason)}</div>"
+        )
 
     source = getattr(paper, "source", "")
     if getattr(paper, "is_classic_fallback", False):
@@ -377,6 +404,7 @@ def render_paper_block(paper) -> str:
         link_label=getattr(paper, "link_label", "PDF"),
         score_details="".join(detail_parts),
         score_label="Classic score" if getattr(paper, "is_classic_fallback", False) else "Overall score",
+        ai_note_html=ai_note_html,
     )
 
 

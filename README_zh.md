@@ -26,7 +26,7 @@
   - **Semantic Scholar**：补充非 arXiv 期刊/会议新文献；新文献不足配额时，可自动以高被引、高语义相关度的经典论文补齐缺额（经典补位永久防重）。
 - **Zotero Top-K 近期加权相似度**：默认取每篇候选与 Zotero 文献库最相近的前 10 篇（`SIMILARITY_TOP_K=10`）做时间衰减加权平均，避免多子方向文献库互相稀释；关键词加权有界封顶（最多 +20/100），不会压倒语义相关度。
 - **完善防重与可审计漏斗**：跨来源按 DOI、版本无关 arXiv ID、规范化标题统一去重；普通历史 90 天防重 + 经典历史永久防重 + 同日防重复定时发送；每次运行自动产出 `logs/eligibility_report.json` 审计漏斗。
-- **开箱即用 & 零成本运行**：默认在 GitHub Actions 免费运行本地 `Qwen2.5-3B-Instruct-GGUF`（已配 HuggingFace 模型与 `uv` 缓存），也支持通过 Secrets 切换到任意 OpenAI 兼容 API。
+- **开箱即用 & 零成本运行（可选外部 LLM API 复筛）**：默认在 GitHub Actions 免费运行本地 `Qwen2.5-3B-Instruct-GGUF`（已配 HuggingFace 模型与 `uv` 缓存）；也支持切换到任意 OpenAI 兼容 API（`USE_LLM_API=true`），并可选开启批量相关性复筛与推荐理由（`ENABLE_LLM_RERANK=true`，默认关闭），API 异常时自动平滑降级不漏发。
 - **安全与稳定**：安全解析 LLM 输出（杜绝 `eval` 注入）、零网络开销提取论文代码仓库链接、历史写回自动 `git pull --rebase` 重试、错峰定时调度（避开整点高峰）。
 
 ## 5 分钟快速部署
@@ -35,7 +35,7 @@
 2. 在 **Settings → Secrets and variables → Actions → Secrets** 中配置 7 个必填项：
    - Zotero：`ZOTERO_ID`、`ZOTERO_KEY`
    - 邮箱：`SMTP_SERVER`、`SMTP_PORT`、`SENDER`、`SENDER_PASSWORD`、`RECEIVER`
-   - （可选）`SEMANTIC_SCHOLAR_API_KEY`，或启用 API 摘要所需的 `USE_LLM_API`、`OPENAI_API_KEY`、`OPENAI_API_BASE`、`MODEL_NAME`。
+   - （可选）`SEMANTIC_SCHOLAR_API_KEY`，或启用外部 API 所需的 `OPENAI_API_KEY`（`USE_LLM_API`、`OPENAI_API_BASE`、`MODEL_NAME` 填在 Secrets 或 Variables 均可）。
 3. 在 **Settings → Secrets and variables → Actions → Variables** 中配置你的研究方向（至少配置 `ARXIV_QUERY` 或 `SEMANTIC_SCHOLAR_QUERIES` 之一）。
    - 不知道怎么写检索词？直接复制 [AI 配置提示词](docs/AI配置提示词.md) 发给任意 AI 助手生成可直接粘贴的 Variables 清单（**切勿向 AI 提供任何 Secret**）。
 4. 试运行验证：
